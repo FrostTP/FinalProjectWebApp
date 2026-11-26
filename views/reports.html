@@ -1,0 +1,130 @@
+<?php require (dirname(__DIR__).'/reports').'/../includes/header.php';
+?>
+
+<section class="reports-page">
+    
+<nav class="report-types no-print" aria-label="ประเภทรายงาน">
+        <?php foreach ($modes as $reportKey => $tabLabel): ?>
+            <a class="btn btn-sm <?= $reportKey === $mode ? 'btn-primary' : 'btn-outline-secondary' ?>"
+               <?= $reportKey === $mode ? 'aria-current="page"' : '' ?>
+               href="?<?=e(http_build_query(array_merge($_GET, ['report' => $reportKey, 'page' => 1])))?>">
+                <?=e($tabLabel)?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+
+    
+<div class="card report-filters no-print">
+        
+<div class="card-body">
+            
+<h2 class="h6 mb-3">ตัวกรองรายงาน</h2>
+            <?php filter_form('attendance',true); ?>
+        </div>
+    </div>
+
+    
+<div class="report-context">
+        
+<div>
+            
+<h2 class="h5 mb-2"><?=e($reportLabel)?></h2>
+            
+<p class="text-secondary mb-0">
+                <?= $rangeLabel !== '' ? e($rangeLabel).' · ' : '' ?>
+                <?= current_user()['role'] === 'supervisor' ? 'เฉพาะแผนกที่ดูแล' : 'ตามตัวกรององค์กร' ?>
+            </p>
+        </div>
+        
+<div class="report-actions no-print">
+            <a class="btn btn-outline-primary" href="?<?=e(http_build_query(array_merge($_GET, ['export' => 'csv'])))?>">
+                <i class="bi bi-download" aria-hidden="true"></i> ส่งออก CSV
+            </a>
+            <?php if ($printing): ?>
+                <button class="btn btn-primary" data-print><i class="bi bi-printer" aria-hidden="true"></i> พิมพ์รายงาน</button>
+            <?php else: ?>
+                <a class="btn btn-primary" href="?<?=e(http_build_query(array_merge($_GET, ['print' => '1'])))?>">
+                    <i class="bi bi-printer" aria-hidden="true"></i> มุมมองพิมพ์
+                </a>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    
+<?php if (!$directory): ?>
+<div class="report-metrics">
+        <?php foreach ([
+            'events' => ['เหตุการณ์ลงเวลา', 'clock-history', 'blue'],
+            'employees' => ['พนักงาน', 'people', 'green'],
+            'late' => ['เหตุการณ์มาสาย', 'alarm', 'orange'],
+            'outside' => ['เหตุการณ์นอกพื้นที่', 'geo-alt', 'red'],
+        ] as $metricKey => [$metricLabel, $metricIcon, $metricTone]): ?>
+            <article class="card report-metric">
+                
+<div class="card-body">
+                    
+<div class="report-metric-top">
+                        <span class="metric-label"><?=e($metricLabel)?></span>
+                        <span class="report-metric-icon report-tone-<?=e($metricTone)?>">
+                            <i class="bi bi-<?=e($metricIcon)?>" aria-hidden="true"></i>
+                        </span>
+                    </div>
+                    
+<div class="metric-value"><?=e(number_format((int)$summary[$metricKey]))?></div>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+
+<div class="card report-results">
+        
+<div class="card-header report-results-header">
+            <span>รายละเอียดรายงาน</span>
+            <span class="text-secondary fw-normal"><?=e(number_format($count))?> รายการ</span>
+        </div>
+        
+<div class="table-responsive">
+            
+<table class="table mb-0">
+                
+<thead>
+<tr><?php foreach ($cols as $columnLabel): ?>
+<th scope="col"><?=e($columnLabel)?></th>
+<?php endforeach; ?></tr>
+</thead>
+                
+<tbody>
+                    <?php foreach ($rows as $reportRow): ?>
+                        
+<tr><?php foreach ($cols as $columnKey => $columnLabel): ?>
+<td><?php $cell=$reportRow[$columnKey]??'—';if(is_array($cell)&&$cell):?>
+<ul class="list-unstyled mb-0"><?php foreach($cell as $name):?><li><?=e($name)?></li><?php endforeach;?></ul>
+<?php else:?><?=e(is_array($cell)?'—':$cell)?><?php endif;?></td>
+<?php endforeach; ?></tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php if (!$rows): ?>
+            
+<div class="empty report-empty"><i class="bi bi-inbox" aria-hidden="true"></i>
+<p class="mb-1">ไม่พบข้อมูลตามตัวกรอง</p>
+<small>ลองเลือกช่วงวันที่หรือเงื่อนไขอื่น</small></div>
+        <?php endif; ?>
+        <?php if (!$printing): ?>
+            
+<div class="card-body report-pagination no-print">
+                <span class="text-secondary">หน้า <?=e($page)?> / <?=e($pages)?></span>
+                
+<div class="d-flex gap-2">
+                    <?php foreach ([$page - 1 => 'ก่อนหน้า', $page + 1 => 'ถัดไป'] as $targetPage => $pageLabel): ?>
+                        <?php if ($targetPage < 1 || $targetPage > $pages) continue; ?>
+                        <a class="btn btn-sm btn-outline-secondary" href="?<?=e(http_build_query(array_merge($_GET, ['page' => $targetPage])))?>"><?=e($pageLabel)?></a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+<?php require (dirname(__DIR__).'/reports').'/../includes/footer.php'; ?>

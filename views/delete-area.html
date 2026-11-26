@@ -1,0 +1,4 @@
+<?php require (dirname(__DIR__).'/includes').'/header.php';
+?>
+<div class="alert alert-warning"><?=e($error)?></div>
+<a class="btn btn-outline-secondary" href="<?=e(url($path.'?id='.rawurlencode($id)))?>">กลับรายละเอียด</a><?php require (dirname(__DIR__).'/includes').'/footer.php';

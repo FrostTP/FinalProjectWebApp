@@ -1,0 +1,23 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /timeguard_admin/
+RewriteRule ^index\.php$ /timeguard_admin/ [R=302,L]
+RewriteRule ^auth/login\.php$ /timeguard_admin/auth/login/ [R=302,L]
+RewriteRule ^(dashboard|employees|departments|geofences|work_areas|attendance|offsite|biometrics|reports|settings|users/admins|users/hr|users/supervisors)/index\.php$ /timeguard_admin/$1/ [R=302,L]
+</IfModule>
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+</IfModule>
+
+# Revalidate application pages and scripts instead of retaining an older form.
+<IfModule mod_headers.c>
+<FilesMatch "\.(html|js)$">
+Header always set Cache-Control "no-store, max-age=0"
+</FilesMatch>
+</IfModule>

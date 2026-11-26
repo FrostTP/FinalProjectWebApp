@@ -1,0 +1,49 @@
+<?php require (dirname(__DIR__).'/includes').'/header.php';
+?>
+<?php if($error!==''):?>
+<div class="alert alert-danger"><?=e($error)?></div>
+<?php endif;?>
+
+<div class="card">
+<div class="card-body">
+<h2 class="h5 mb-3"><?=$id!==''?'แก้ไข':'เพิ่ม'?>พื้นที่แผนก</h2>
+
+<p class="text-secondary">เลือกแผนกแล้ววาดพื้นที่ของแผนกโดยตรง ขอบเขตมหาวิทยาลัยและพื้นที่อื่นแสดงเป็น Layers อ้างอิง พนักงานในแผนกใช้พื้นที่นี้อัตโนมัติ</p>
+<?php if(!campus_area_id()):?>
+<div class="alert alert-warning">ยังไม่ได้เลือกขอบเขตมหาวิทยาลัย <a href="<?=e(url('geofences/'))?>">ตั้งค่าพื้นที่มหาวิทยาลัย</a></div>
+<?php endif;?>
+
+<form method="post" id="record-form"><?php csrf_field();?><input type="hidden" name="id" value="<?=e($id)?>"><input type="hidden" name="edit" value="1">
+
+<div class="row g-4">
+<div class="col-md-6"><label class="form-label" for="department_id">แผนก</label><select class="form-select" name="department_id" id="department_id" required>
+<option value="">เลือกแผนก</option>
+<?php foreach(field_options(['','department']) as $d=>$name):?>
+<option value="<?=e($d)?>" <?=($form['department_id']??'')===$d?'selected':''?>><?=e($name)?></option>
+<?php endforeach;?></select></div>
+
+<div class="col-md-6"><label class="form-label" for="area_name">ชื่อพื้นที่</label><input class="form-control" id="area_name" name="area_name" maxlength="100" <?=$id!==''?'readonly':'required'?> value="<?=e($form['area_name']??'')?>"></div>
+<?php foreach(['is_primary'=>['ประเภทพื้นที่',['1'=>'พื้นที่หลัก','0'=>'พื้นที่รอง']],'status'=>['สถานะ',['active'=>'ใช้งาน','inactive'=>'ปิดใช้งาน']]] as $field=>[$label,$options]):?>
+<div class="col-md-6"><label class="form-label" for="<?=$field?>"><?=$label?></label><select class="form-select" name="<?=$field?>" id="<?=$field?>"><?php foreach($options as $v=>$label):?>
+<option value="<?=e($v)?>" <?=(string)($form[$field]??'')===(string)$v?'selected':''?>><?=e($label)?></option>
+<?php endforeach;?></select></div>
+<?php endforeach;?>
+<?php foreach(['effective_date'=>'วันที่เริ่มใช้งาน','end_date'=>'วันที่สิ้นสุด (ถ้ามี)'] as $field=>$label):?>
+<div class="col-md-6"><label class="form-label" for="<?=$field?>"><?=$label?></label><input class="form-control" type="date" id="<?=$field?>" name="<?=$field?>" value="<?=e($form[$field]??'')?>" <?=$field==='effective_date'?'required':''?>></div>
+<?php endforeach;?></div>
+
+<div class="mt-4">
+<h3 class="h6">วาดพื้นที่แผนกซ้อนกับขอบเขตมหาวิทยาลัย</h3>
+<div class="mb-3"><label class="form-label" for="place-search">ค้นหาชื่อสถานที่บนแผนที่</label><div class="d-flex gap-2"><input id="place-search" class="form-control" maxlength="160" autocomplete="off" placeholder="เช่น มหาวิทยาลัยเทคโนโลยีราชมงคลอีสาน ขอนแก่น"><button type="button" class="btn btn-primary flex-shrink-0" data-place-search>ค้นหาสถานที่</button></div><p id="place-search-status" class="small text-secondary mt-2 mb-1" role="status" aria-live="polite"></p><div id="place-search-results" class="list-group"></div><small class="text-secondary">ข้อมูลค้นหา © OpenStreetMap contributors · Nominatim</small></div><div class="d-flex gap-2 mb-3"><input class="form-control" id="locate-coordinates" placeholder="ละติจูด,ลองจิจูด เช่น 16.4321,102.8234" aria-label="พิกัด"><button type="button" class="btn btn-outline-primary" data-locate>ไปยังพิกัด</button><button type="button" class="btn btn-outline-secondary" data-fit>แสดงขอบเขต</button></div>
+<input type="hidden" id="polygon_coordinates" name="polygon_coordinates" value="<?=e($form['polygon_coordinates']??'[]')?>">
+<div class="tg-map" data-map data-mode="edit" data-polygon="<?=e($form['polygon_coordinates']??'[]')?>" data-overlays="<?=e(json_encode(geofence_layers($r['area_id']??'')))?>"></div>
+<p id="map-status" class="text-secondary mt-2" role="status"></p>
+</div>
+
+<p class="small text-secondary">ลงเวลาปกติต้องอยู่ทั้งในมหาวิทยาลัยและพื้นที่แผนก ระบบ PHP ตรวจพิกัดซ้ำก่อนบันทึก</p>
+
+<div class="d-flex gap-2"><button class="btn btn-primary">บันทึกพื้นที่แผนก</button><a class="btn btn-outline-secondary" href="<?=e(url('work_areas/'))?>">ยกเลิก</a></div>
+</form>
+</div>
+</div>
+<?php require (dirname(__DIR__).'/includes').'/footer.php';
